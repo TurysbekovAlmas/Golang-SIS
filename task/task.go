@@ -11,6 +11,8 @@ var (
 	ErrPoolStopped        = errors.New("worker pool is stopped")
 	ErrPoolNotStarted     = errors.New("worker pool is not started")
 	ErrInvalidPoolConfig  = errors.New("worker count and queue capacity must be greater than zero")
+	ErrTaskTimeout        = errors.New("task processing timed out")
+	ErrTaskCanceled       = errors.New("task processing was canceled")
 )
 
 type TaskState string
@@ -21,24 +23,26 @@ const (
 	StateProcessing TaskState = "Processing"
 	StateCompleted  TaskState = "Completed"
 	StateFailed     TaskState = "Failed"
+	StateCanceled   TaskState = "Canceled"
 )
 
 type TaskInput struct {
-	Text string
+	Text string `json:"text"`
 }
 
 type TaskResult struct {
-	WordCount      int
-	CharacterCount int
-	RuneCount      int
-	LineCount      int
+	WordCount      int `json:"words"`
+	CharacterCount int `json:"characters"`
+	RuneCount      int `json:"runes"`
+	LineCount      int `json:"lines"`
 }
 
 type Task struct {
-	ID     string
-	Input  TaskInput
-	State  TaskState
-	Result *TaskResult
+	ID     string      `json:"id"`
+	Input  TaskInput   `json:"input"`
+	State  TaskState   `json:"status"`
+	Result *TaskResult `json:"result,omitempty"`
+	Error  string      `json:"error,omitempty"`
 }
 
 func NewTask(id string, input TaskInput) *Task {

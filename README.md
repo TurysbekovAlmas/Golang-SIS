@@ -1,22 +1,10 @@
-# SIS Project - Checkpoint 2: Concurrent Text Analyzer
+# SIS Project - Checkpoint 3: Concurrent Text Analyzer with HTTP API
 
 ## Overview
-This application extends the Checkpoint 1 in-memory Text Analyzer with concurrent task processing using a fixed-size **Worker Pool** and a **bounded channel-based queue**. It analyzes text inputs to calculate word, character, rune, and line counts[cite: 75].
+This application is the final stage of the SIS project. It exposes the in-memory concurrent **Text Analyzer** (built with a bounded queue and worker pool) over an HTTP API using Go's standard `net/http` package, complete with `context` cancellation/timeouts and graceful shutdown.
 
-## Concurrency Architecture
+## Building and Running
 
-```text
-                 Bounded Queue (chan string, cap: 10)
-                 +----------------------------------+
-SubmitTask ----> |  [TASK-0001] [TASK-0002] ...     |
-                 +----------------------------------+
-                                  |
-                 +----------------+----------------+
-                 |                |                |
-                 v                v                v
-            Worker 1         Worker 2         Worker 3
-                 |                |                |
-                 +----------------+----------------+
-                                  |
-                                  v
-                 InMemoryRepository (sync.RWMutex)
+```bash
+go build -o text-analyzer .
+./text-analyzer

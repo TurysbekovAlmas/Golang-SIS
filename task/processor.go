@@ -1,6 +1,7 @@
 package task
 
 import (
+	"context"
 	"strings"
 	"unicode/utf8"
 )
@@ -8,6 +9,7 @@ import (
 type TaskProcessor interface {
 	Validate(input TaskInput) error
 	Process(input TaskInput) (TaskResult, error)
+	ProcessWithContext(ctx context.Context, input TaskInput) (TaskResult, error)
 }
 
 type TextAnalyzer struct{}
@@ -24,12 +26,23 @@ func (a *TextAnalyzer) Validate(input TaskInput) error {
 }
 
 func (a *TextAnalyzer) Process(input TaskInput) (TaskResult, error) {
+	return a.ProcessWithContext(context.Background(), input)
+}
+
+func (a *TextAnalyzer) ProcessWithContext(ctx context.Context, input TaskInput) (TaskResult, error) {
+	if err := ctx.Err(); err != nil {
+		return TaskResult{}, err
+	}
 	if err := a.Validate(input); err != nil {
 		return TaskResult{}, err
 	}
 
 	text := input.Text
 	words := strings.Fields(text)
+	if err := ctx.Err(); err != nil {
+		return TaskResult{}, err
+	}
+
 	wordCount := len(words)
 	charCount := len(text)
 	runeCount := utf8.RuneCountInString(text)
@@ -37,6 +50,10 @@ func (a *TextAnalyzer) Process(input TaskInput) (TaskResult, error) {
 	lineCount := 0
 	if len(text) > 0 {
 		lineCount = strings.Count(text, "\n") + 1
+	}
+
+	if err := ctx.Err(); err != nil {
+		return TaskResult{}, err
 	}
 
 	return TaskResult{
